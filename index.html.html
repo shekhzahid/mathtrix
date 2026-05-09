@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MathTrix 🌟 — Fun Math Games for Kids</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ─────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; min-height: 100%; font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+body { background: #fff8f0; color: #2d1b69; }
+
+/* ── CSS VARS ─────────────────────────────────────────── */
+:root {
+  --yellow:  #ffd93d;
+  --orange:  #ff6b35;
+  --pink:    #ff6bbd;
+  --purple:  #7c3aed;
+  --blue:    #3b82f6;
+  --teal:    #10b981;
+  --red:     #ef4444;
+  --green:   #22c55e;
+  --sky:     #06b6d4;
+  --cream:   #fff8f0;
+  --dark:    #1e0a4a;
+  --radius:  20px;
+  --shadow:  0 8px 0px;
+}
+
+/* ── PAGE SYSTEM ──────────────────────────────────────── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── NAVBAR ───────────────────────────────────────────── */
+.navbar {
+  background: var(--purple);
+  padding: 14px 24px;
+  display: flex; align-items: center; gap: 14px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 4px 0 #5b21b6;
+}
+.nav-logo {
+  font-family: 'Fredoka One', cursive;
+  font-size: 28px; color: var(--yellow);
+  text-shadow: 2px 2px 0 #b45309;
+  cursor: pointer; user-select: none;
+  text-decoration: none;
+}
+.nav-logo span { color: #fff; }
+.nav-back {
+  background: rgba(255,255,255,0.15);
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 12px; padding: 6px 16px;
+  color: #fff; font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  display: none; align-items: center; gap: 6px;
+  transition: background 0.15s;
+}
+.nav-back:hover { background: rgba(255,255,255,0.25); }
+.nav-back.visible { display: flex; }
+.nav-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: 20px; color: #fff; opacity: 0.9;
+}
+
+/* ── HOME PAGE ────────────────────────────────────────── */
+#page-home { background: var(--cream); }
+
+.hero {
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%);
+  padding: 48px 24px 56px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,0.08) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(255,217,61,0.12) 0%, transparent 40%);
+}
+.hero-emoji { font-size: 72px; display: block; margin-bottom: 12px; animation: bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.hero h1 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(36px, 8vw, 60px);
+  color: #fff; line-height: 1.1; margin-bottom: 10px;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+  position: relative;
+}
+.hero h1 span { color: var(--yellow); }
+.hero p {
+  font-size: clamp(15px, 3.5vw, 19px);
+  color: rgba(255,255,255,0.85);
+  max-width: 420px; margin: 0 auto 28px;
+  font-weight: 700; position: relative;
+}
+.hero-stars {
+  display: flex; justify-content: center; gap: 6px;
+  position: relative;
+}
+.hero-stars span { font-size: 28px; animation: twirl 3s infinite; }
+.hero-stars span:nth-child(2) { animation-delay: 0.3s; }
+.hero-stars span:nth-child(3) { animation-delay: 0.6s; }
+@keyframes twirl { 0%,100%{transform:rotate(0) scale(1)} 50%{transform:rotate(20deg) scale(1.2)} }
+
+.wave-divider {
+  height: 48px; overflow: hidden;
+  background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+}
+.wave-divider svg { display: block; }
+
+/* TOPIC GRID */
+.topics-section { padding: 32px 20px 48px; max-width: 900px; margin: 0 auto; }
+.section-heading {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(22px, 5vw, 32px);
+  color: var(--purple); text-align: center;
+  margin-bottom: 28px;
+}
+.section-heading span { color: var(--orange); }
+
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px;
+}
+
+.topic-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 24px 16px 20px;
+  text-align: center; cursor: pointer;
+  border: 3px solid transparent;
+  box-shadow: 0 6px 0 #e5d0ff;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative; overflow: hidden;
+  user-select: none;
+}
+.topic-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 6px;
+  border-radius: 20px 20px 0 0;
+}
+.topic-card:hover  { transform: translateY(-4px); box-shadow: 0 10px 0 #e5d0ff; }
+.topic-card:active { transform: translateY(2px);  box-shadow: 0 2px 0 #e5d0ff; }
+
+.topic-card .t-emoji { font-size: 48px; display: block; margin-bottom: 10px; }
+.topic-card .t-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: 18px; color: var(--dark); line-height: 1.2;
+}
+.topic-card .t-games {
+  font-size: 12px; font-weight: 700; color: #9ca3af; margin-top: 4px;
+}
+.topic-card .t-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--yellow); color: #92400e;
+  font-size: 10px; font-weight: 900; padding: 2px 8px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+/* per-topic accent colors */
+.tc-0::before { background: #f59e0b; } .tc-0 { box-shadow: 0 6px 0 #fde68a; }
+.tc-0:hover   { box-shadow: 0 10px 0 #fde68a; }
+.tc-0:active  { box-shadow: 0 2px 0 #fde68a; }
+
+.tc-1::before { background: #3b82f6; } .tc-1 { box-shadow: 0 6px 0 #bfdbfe; }
+.tc-1:hover   { box-shadow: 0 10px 0 #bfdbfe; }
+.tc-1:active  { box-shadow: 0 2px 0 #bfdbfe; }
+
+.tc-2::before { background: #ef4444; } .tc-2 { box-shadow: 0 6px 0 #fecaca; }
+.tc-2:hover   { box-shadow: 0 10px 0 #fecaca; }
+.tc-2:active  { box-shadow: 0 2px 0 #fecaca; }
+
+.tc-3::before { background: #8b5cf6; } .tc-3 { box-shadow: 0 6px 0 #ddd6fe; }
+.tc-3:hover   { box-shadow: 0 10px 0 #ddd6fe; }
+.tc-3:active  { box-shadow: 0 2px 0 #ddd6fe; }
+
+.tc-4::before { background: #10b981; } .tc-4 { box-shadow: 0 6px 0 #a7f3d0; }
+.tc-4:hover   { box-shadow: 0 10px 0 #a7f3d0; }
+.tc-4:active  { box-shadow: 0 2px 0 #a7f3d0; }
+
+.tc-5::before { background: #f97316; } .tc-5 { box-shadow: 0 6px 0 #fed7aa; }
+.tc-5:hover   { box-shadow: 0 10px 0 #fed7aa; }
+.tc-5:active  { box-shadow: 0 2px 0 #fed7aa; }
+
+.tc-6::before { background: #06b6d4; } .tc-6 { box-shadow: 0 6px 0 #a5f3fc; }
+.tc-6:hover   { box-shadow: 0 10px 0 #a5f3fc; }
+.tc-6:active  { box-shadow: 0 2px 0 #a5f3fc; }
+
+.tc-7::before { background: #ec4899; } .tc-7 { box-shadow: 0 6px 0 #fbcfe8; }
+.tc-7:hover   { box-shadow: 0 10px 0 #fbcfe8; }
+.tc-7:active  { box-shadow: 0 2px 0 #fbcfe8; }
+
+.tc-8::before { background: #22c55e; } .tc-8 { box-shadow: 0 6px 0 #bbf7d0; }
+.tc-8:hover   { box-shadow: 0 10px 0 #bbf7d0; }
+.tc-8:active  { box-shadow: 0 2px 0 #bbf7d0; }
+
+/* PROGRESS ROW */
+.progress-section { padding: 0 20px 40px; max-width: 900px; margin: 0 auto; }
+.progress-card {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  border-radius: 20px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px;
+  box-shadow: 0 6px 0 #5b21b6;
+}
+.progress-card .pc-icon { font-size: 40px; }
+.progress-card .pc-text h3 {
+  font-family: 'Fredoka One', cursive; font-size: 20px; color: #fff;
+}
+.progress-card .pc-text p { font-size: 13px; color: rgba(255,255,255,0.75); font-weight: 700; }
+.stars-row { display: flex; gap: 4px; margin-top: 6px; }
+.star-pip { font-size: 18px; }
+
+/* ── TOPIC DETAIL PAGE ────────────────────────────────── */
+#page-topic { background: var(--cream); }
+
+.topic-hero {
+  text-align: center; padding: 36px 24px 32px;
+  background: linear-gradient(135deg, #1e0a4a, #4f46e5);
+  position: relative;
+}
+.topic-hero-emoji { font-size: 80px; display: block; margin-bottom: 10px; }
+.topic-hero h2 {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(28px, 7vw, 48px);
+  color: #fff; margin-bottom: 6px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+}
+.topic-hero p { font-size: 15px; color: rgba(255,255,255,0.75); font-weight: 700; }
+
+.games-section { padding: 28px 20px 48px; max-width: 760px; margin: 0 auto; }
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+
+.game-card {
+  background: #fff; border-radius: 20px; padding: 22px 20px;
+  cursor: pointer; border: 3px solid #f3e8ff;
+  box-shadow: 0 6px 0 #e9d5ff;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex; flex-direction: column; gap: 10px;
+  user-select: none;
+}
+.game-card:hover  { transform: translateY(-4px); box-shadow: 0 10px 0 #e9d5ff; border-color: #d8b4fe; }
+.game-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #e9d5ff; }
+.game-card-top { display: flex; align-items: center; gap: 14px; }
+.game-card-icon {
+  width: 56px; height: 56px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+.game-card h3 { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--dark); }
+.game-card p  { font-size: 13px; color: #6b7280; font-weight: 700; line-height: 1.4; }
+.game-card .play-btn {
+  background: var(--purple); color: #fff;
+  font-family: 'Fredoka One', cursive; font-size: 16px;
+  border: none; border-radius: 12px; padding: 10px 0;
+  width: 100%; cursor: pointer;
+  box-shadow: 0 4px 0 #5b21b6;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.game-card .play-btn:hover  { transform: translateY(-2px); box-shadow: 0 6px 0 #5b21b6; }
+.game-card .play-btn:active { transform: translateY(2px);  box-shadow: 0 1px 0 #5b21b6; }
+
+.coming-soon-banner {
+  background: #f9fafb; border: 2px dashed #d1d5db;
+  border-radius: 16px; padding: 24px; text-align: center;
+  margin-top: 12px;
+}
+.coming-soon-banner p { font-size: 14px; color: #9ca3af; font-weight: 700; }
+.coming-soon-banner span { font-size: 32px; display: block; margin-bottom: 8px; }
+
+/* ── GAME PAGE ────────────────────────────────────────── */
+#page-game { background: #0d0122; }
+
+#game-container {
+  position: relative;
+  width: 100%; height: calc(100vh - 56px);
+  overflow: hidden; cursor: none;
+}
+#game-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+/* GAME HUD */
+#game-hud {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 8px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+  pointer-events: none;
+}
+.ghud-pill {
+  background: rgba(255,255,255,0.1);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  border-radius: 18px; padding: 5px 12px;
+  display: flex; flex-direction: column; align-items: center; min-width: 58px;
+}
+.ghud-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.5); }
+.ghud-val { font-family: 'Fredoka One', cursive; font-size: 20px; color: #fff; line-height: 1.15; }
+#g-target-val.even { color: #00d4ff; text-shadow: 0 0 12px #00d4ff; }
+#g-target-val.odd  { color: #ff6bbd; text-shadow: 0 0 12px #ff6bbd; }
+
+#g-timer-wrap {
+  position: absolute; bottom: 108px; left: 14px; right: 14px; z-index: 10;
+  height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; pointer-events: none;
+}
+#g-timer-bar { height: 100%; border-radius: 3px; width: 100%; background: #00d4ff; }
+
+#g-flash {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%) scale(0.4);
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(58px, 13vw, 96px);
+  letter-spacing: 4px; pointer-events: none; z-index: 20; opacity: 0;
+}
+
+#g-crosshair {
+  position: absolute; width: 28px; height: 28px;
+  z-index: 25; transform: translate(-50%,-50%);
+  pointer-events: none; left: -100px; top: -100px;
+}
+
+#g-overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(8,1,28,0.93); backdrop-filter: blur(6px);
+}
+.g-overlay-icon { font-size: 64px; margin-bottom: 8px; }
+.g-overlay-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(28px, 7vw, 44px); color: #fff; text-align: center; margin-bottom: 8px;
+}
+.g-overlay-sub { font-size: 15px; color: rgba(255,255,255,0.65); text-align: center; max-width: 300px; margin-bottom: 20px; font-weight: 700; line-height: 1.5; }
+.g-score-row { display: flex; gap: 14px; margin-bottom: 24px; }
+.g-score-box { background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px 18px; text-align: center; }
+.g-score-box-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.45); }
+.g-score-box-val { font-family: 'Fredoka One', cursive; font-size: 28px; color: #ffd700; }
+.g-btn {
+  font-family: 'Fredoka One', cursive; font-size: 20px; letter-spacing: 1px;
+  color: #fff; border: none; border-radius: 50px; padding: 13px 40px; cursor: pointer;
+  background: linear-gradient(135deg, #f72585, #7209b7);
+  box-shadow: 0 5px 24px rgba(247,37,133,0.4);
+  transition: transform 0.12s, box-shadow 0.12s;
+  touch-action: manipulation;
+}
+.g-btn:hover  { transform: scale(1.05); box-shadow: 0 7px 30px rgba(247,37,133,0.55); }
+.g-btn:active { transform: scale(0.97); }
+.g-hint { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 10px; text-align: center; }
+
+/* ── FOOTER ───────────────────────────────────────────── */
+.site-footer {
+  background: #1e0a4a; text-align: center;
+  padding: 24px; color: rgba(255,255,255,0.4);
+  font-size: 13px; font-weight: 700;
+}
+.site-footer span { color: var(--yellow); }
+
+/* ── FLOATING DECO ────────────────────────────────────── */
+.floaters {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.floater {
+  position: absolute; font-size: 22px; opacity: 0.06;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform: translateY(110vh) rotate(0deg); opacity: 0.06; }
+  to   { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating background deco -->
+<div class="floaters" id="floaters"></div>
+
+<!-- ══════════════ NAVBAR ══════════════ -->
+<nav class="navbar" id="navbar">
+  <button class="nav-back" id="navBack" onclick="goBack()">← Back</button>
+  <span class="nav-logo" onclick="goHome()">Math<span>Trix</span> 🌟</span>
+  <span class="nav-title" id="navTitle"></span>
+</nav>
+
+<!-- ══════════════ PAGE: HOME ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <span class="hero-emoji">🧮</span>
+    <h1>Welcome to <span>MathTrix!</span></h1>
+    <p>Play fun games and become a math superstar! 🌟</p>
+    <div class="hero-stars">
+      <span>⭐</span><span>🌟</span><span>⭐</span>
+    </div>
+  </div>
+
+  <div class="wave-divider">
+    <svg viewBox="0 0 900 48" preserveAspectRatio="none" width="100%" height="48">
+      <path d="M0,0 C150,48 350,0 450,24 C550,48 750,0 900,24 L900,48 L0,48 Z" fill="#fff8f0"/>
+    </svg>
+  </div>
+
+  <div class="topics-section">
+    <h2 class="section-heading">Pick a <span>Topic!</span> 🎯</h2>
+    <div class="topics-grid" id="topics-grid"></div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-card">
+      <div class="pc-icon">🏆</div>
+      <div class="pc-text">
+        <h3>Your Progress</h3>
+        <p>Stars earned across all topics</p>
+        <div class="stars-row" id="progress-stars"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    Made with <span>❤️</span> for young math champions · Ages 6–9
+  </footer>
+</div>
+
+<!-- ══════════════ PAGE: TOPIC ══════════════ -->
+<div class="page" id="page-topic">
+  <div class="topic-hero" id="topic-hero">
+    <span class="topic-hero-emoji" id="topic-emoji">🔢</span>
+    <h2 id="topic-title">Topic</h2>
+    <p id="topic-desc">Pick a game to play!</p>
+  </div>
+  <div class="games-section">
+    <div class="games-grid" id="games-grid"></div>
+    <div class="coming-soon-banner">
+      <span>🚀</span>
+      <p>More exciting games are coming soon! Check back later!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: GAME ══════════════ -->
+<div class="page" id="page-game">
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="game-hud">
+      <div class="ghud-pill"><span class="ghud-label">Lives</span><span class="ghud-val" id="g-hearts">❤️❤️❤️</span></div>
+      <div class="ghud-pill"><span class="ghud-label">Shoot</span><span class="ghud-val even" id="g-target-val">EVEN</span></div>
+      <div class="ghud-pill"><span class="ghud-label">Score</span><span class="ghud-val" id="g-score">0</span></div>
+      <div class="ghud-pill"><span class="ghud-label">Streak</span><span class="ghud-val" id="g-streak">0🔥</span></div>
+    </div>
+
+    <div id="g-timer-wrap"><div id="g-timer-bar"></div></div>
+    <div id="g-flash">EVEN</div>
+
+    <svg id="g-crosshair" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/>
+      <line x1="14" y1="2"  x2="14" y2="8"  stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="14" y1="20" x2="14" y2="26" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="2"  y1="14" x2="8"  y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="20" y1="14" x2="26" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="14" cy="14" r="2.2" fill="#f72585"/>
+    </svg>
+
+    <div id="g-overlay">
+      <div class="g-overlay-icon">🎯</div>
+      <div class="g-overlay-title">Odd &amp; Even<br>Bubble Shooter</div>
+      <div class="g-overlay-sub">Shoot only the bubbles that match the target word — ODD or EVEN!</div>
+      <button class="g-btn" id="g-start-btn">PLAY NOW! 🎮</button>
+      <p class="g-hint">Move mouse to aim · Click or tap to shoot</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DATA ══════════════ -->
+<script>
+const TOPICS = [
+  {
+    id: 'odd-even', name: 'Odd & Even', emoji: '🔢',
+    desc: 'Learn which numbers are odd and which are even!',
+    color: '#f59e0b', colorLight: '#fef3c7',
+    games: [{
+      id: 'bubble-shooter', name: 'Bubble Shooter',
+      desc: 'Shoot bubbles that match the target — ODD or EVEN!',
+      icon: '🫧', iconBg: '#fef3c7', ready: true
+    }]
+  },
+  {
+    id: 'addition', name: 'Addition', emoji: '➕',
+    desc: 'Practice adding numbers together with fun games!',
+    color: '#3b82f6', colorLight: '#eff6ff',
+    games: [{
+      id: 'falling-sums', name: 'Falling Sums',
+      desc: 'Solve the falling addition equations before they hit the ground!',
+      icon: '🌧️', iconBg: '#dbeafe', ready: false
+    }]
+  },
+  {
+    id: 'subtraction', name: 'Subtraction', emoji: '➖',
+    desc: 'Get great at taking numbers away!',
+    color: '#ef4444', colorLight: '#fef2f2',
+    games: [{
+      id: 'balloon-pop', name: 'Balloon Pop',
+      desc: 'Pop the balloon with the correct answer to the subtraction sum!',
+      icon: '🎈', iconBg: '#fee2e2', ready: false
+    }]
+  },
+  {
+    id: 'multiplication', name: 'Multiply', emoji: '✖️',
+    desc: 'Master your times tables with exciting challenges!',
+    color: '#8b5cf6', colorLight: '#f5f3ff',
+    games: [{
+      id: 'times-race', name: 'Times Table Race',
+      desc: 'Race against the clock to answer multiplication questions!',
+      icon: '🏎️', iconBg: '#ede9fe', ready: false
+    }]
+  },
+  {
+    id: 'division', name: 'Division', emoji: '➗',
+    desc: 'Learn how to share and split numbers equally!',
+    color: '#10b981', colorLight: '#ecfdf5',
+    games: [{
+      id: 'pizza-slice', name: 'Pizza Slicer',
+      desc: 'Slice the pizza into equal pieces to solve division problems!',
+      icon: '🍕', iconBg: '#d1fae5', ready: false
+    }]
+  },
+  {
+    id: 'fractions', name: 'Fractions', emoji: '🥧',
+    desc: 'Understand halves, quarters and more with visual games!',
+    color: '#f97316', colorLight: '#fff7ed',
+    games: [{
+      id: 'fraction-match', name: 'Fraction Match',
+      desc: 'Match the fraction to the correct pie chart picture!',
+      icon: '🎯', iconBg: '#ffedd5', ready: false
+    }]
+  },
+  {
+    id: 'counting', name: 'Counting', emoji: '🔵',
+    desc: 'Count objects and practice number recognition!',
+    color: '#06b6d4', colorLight: '#ecfeff',
+    games: [{
+      id: 'tap-counter', name: 'Tap & Count',
+      desc: 'Tap the correct number of cute objects shown on screen!',
+      icon: '👆', iconBg: '#cffafe', ready: false
+    }]
+  },
+  {
+    id: 'shapes', name: 'Shapes', emoji: '🔷',
+    desc: 'Identify circles, squares, triangles and more!',
+    color: '#ec4899', colorLight: '#fdf2f8',
+    games: [{
+      id: 'shape-catcher', name: 'Shape Catcher',
+      desc: 'Catch the shapes that fly past and sort them correctly!',
+      icon: '🪁', iconBg: '#fce7f3', ready: false
+    }]
+  },
+  {
+    id: 'patterns', name: 'Patterns', emoji: '🔄',
+    desc: 'Spot the pattern and find the missing number!',
+    color: '#22c55e', colorLight: '#f0fdf4',
+    games: [{
+      id: 'pattern-fill', name: 'Pattern Fill',
+      desc: 'Fill in the missing number to complete the sequence!',
+      icon: '🧩', iconBg: '#dcfce7', ready: false
+    }]
+  }
+];
+
+/* ── LOCAL STORAGE for stars ──────────────────────────── */
+function getStars() {
+  try { return JSON.parse(localStorage.getItem('mathtrix_stars') || '{}'); } catch { return {}; }
+}
+function setStars(obj) {
+  try { localStorage.setItem('mathtrix_stars', JSON.stringify(obj)); } catch {}
+}
+function addStars(topicId, n) {
+  const s = getStars();
+  s[topicId] = Math.max(s[topicId] || 0, n);
+  setStars(s);
+}
+</script>
+
+<!-- ══════════════ NAVIGATION ══════════════ -->
+<script>
+let currentPage = 'home';
+let currentTopic = null;
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  currentPage = id;
+  const back = document.getElementById('navBack');
+  const title = document.getElementById('navTitle');
+  if (id === 'home') {
+    back.classList.remove('visible');
+    title.textContent = '';
+    if (gameRunning) stopGame();
+  } else if (id === 'topic') {
+    back.classList.add('visible');
+    title.textContent = currentTopic ? currentTopic.name : '';
+  } else if (id === 'game') {
+    back.classList.add('visible');
+    title.textContent = 'Odd & Even';
+  }
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  if (gameRunning) stopGame();
+  showPage('home');
+  renderHome();
+}
+
+function goBack() {
+  if (currentPage === 'game') { stopGame(); showPage('topic'); }
+  else if (currentPage === 'topic') showPage('home');
+  else goHome();
+}
+
+function openTopic(topic) {
+  currentTopic = topic;
+  document.getElementById('topic-emoji').textContent = topic.emoji;
+  document.getElementById('topic-title').textContent = topic.name;
+  document.getElementById('topic-desc').textContent = topic.desc;
+  const hero = document.getElementById('topic-hero');
+  hero.style.background = `linear-gradient(135deg, #1e0a4a, ${topic.color})`;
+  renderGames(topic);
+  showPage('topic');
+}
+
+function openGame(gameId) {
+  showPage('game');
+  setTimeout(() => startGame(), 80);
+}
+</script>
+
+<!-- ══════════════ HOME RENDER ══════════════ -->
+<script>
+function renderHome() {
+  const grid = document.getElementById('topics-grid');
+  const stars = getStars();
+  grid.innerHTML = TOPICS.map((t, i) => `
+    <div class="topic-card tc-${i}" onclick="openTopic(TOPICS[${i}])">
+      <span class="t-emoji">${t.emoji}</span>
+      <div class="t-name">${t.name}</div>
+      <div class="t-games">${t.games.length} game${t.games.length > 1 ? 's' : ''}</div>
+      ${stars[t.id] ? `<div class="t-badge">⭐ ${stars[t.id]}</div>` : ''}
+    </div>
+  `).join('');
+
+  const starsRow = document.getElementById('progress-stars');
+  const totalStars = Object.values(stars).reduce((a, b) => a + b, 0);
+  const maxStars = TOPICS.length * 3;
+  starsRow.innerHTML = Array.from({length: Math.min(totalStars, maxStars)}, () =>
+    `<span class="star-pip">⭐</span>`
+  ).join('') || `<span style="font-size:13px;color:rgba(255,255,255,0.5)">Play games to earn stars!</span>`;
+}
+
+function renderGames(topic) {
+  const grid = document.getElementById('games-grid');
+  grid.innerHTML = topic.games.map(g => `
+    <div class="game-card" ${g.ready ? `onclick="openGame('${g.id}')"` : ''}>
+      <div class="game-card-top">
+        <div class="game-card-icon" style="background:${g.iconBg}">${g.icon}</div>
+        <div>
+          <h3>${g.name}</h3>
+          ${!g.ready ? `<span style="font-size:11px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-weight:900;">Coming Soon</span>` : ''}
+        </div>
+      </div>
+      <p>${g.desc}</p>
+      ${g.ready
+        ? `<button class="play-btn" onclick="event.stopPropagation();openGame('${g.id}')">▶ Play Now!</button>`
+        : `<button class="play-btn" style="background:#e5e7eb;color:#9ca3af;box-shadow:0 4px 0 #d1d5db;cursor:not-allowed;" disabled>Coming Soon…</button>`
+      }
+    </div>
+  `).join('');
+}
+
+/* Floating background math symbols */
+function initFloaters() {
+  const f = document.getElementById('floaters');
+  const symbols = ['➕','➖','✖️','➗','🔢','🔷','⭐','🔵','🔴','🟡','🟢'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'floater';
+    el.textContent = symbols[i % symbols.length];
+    el.style.left = (Math.random() * 100) + '%';
+    el.style.animationDuration = (12 + Math.random() * 18) + 's';
+    el.style.animationDelay = (Math.random() * 18) + 's';
+    el.style.fontSize = (16 + Math.random() * 18) + 'px';
+    f.appendChild(el);
+  }
+}
+
+renderHome();
+initFloaters();
+</script>
+
+<!-- ══════════════ BUBBLE SHOOTER GAME ══════════════ -->
+<script>
+const gc     = document.getElementById('game-container');
+const canvas = document.getElementById('game-canvas');
+const ctx    = canvas.getContext('2d');
+const flashEl    = document.getElementById('g-flash');
+const crosshair  = document.getElementById('g-crosshair');
+const timerBar   = document.getElementById('g-timer-bar');
+const gOverlay   = document.getElementById('g-overlay');
+const gHearts    = document.getElementById('g-hearts');
+const gTargetVal = document.getElementById('g-target-val');
+const gScore     = document.getElementById('g-score');
+const gStreak    = document.getElementById('g-streak');
+const gStartBtn  = document.getElementById('g-start-btn');
+
+let GW, GH, mx = 0, my = 0;
+let gameRunning = false;
+let bubbles = [], bullets = [], particles = [], popups = [];
+let score = 0, streak = 0, bestStreak = 0, hearts = 3, target = 'EVEN';
+let lastSpawn = 0, spawnInterval = 2200;
+let targetTimer = 0, targetInterval = 9000;
+let cannonRecoil = 0, recoilAngle = 0;
+let lastTime = 0, flashTO = null;
+
+const STARS_DATA = Array.from({length: 80}, (_, i) => ({
+  x: (i * 137.508) % 1, y: (i * 91.3) % 0.78,
+  r: i % 5 === 0 ? 1.4 : 0.7,
+  phase: Math.random() * Math.PI * 2,
+  spd: 0.4 + Math.random() * 0.8
+}));
+
+function resizeGame() {
+  const r = gc.getBoundingClientRect();
+  GW = r.width; GH = r.height;
+  canvas.width = GW; canvas.height = GH;
+}
+
+const rnd  = (a, b) => Math.random() * (b - a) + a;
+const rndI = (a, b) => Math.floor(rnd(a, b + 1));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function showFlash(word, color) {
+  flashEl.style.transition = 'none'; flashEl.style.opacity = '0';
+  flashEl.style.color = color; flashEl.style.textShadow = `0 0 40px ${color}`;
+  flashEl.textContent = word; flashEl.style.transform = 'translate(-50%,-50%) scale(0.5)';
+  if (flashTO) clearTimeout(flashTO);
+  void flashEl.offsetWidth;
+  flashEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  flashEl.style.opacity = '1'; flashEl.style.transform = 'translate(-50%,-50%) scale(1.1)';
+  flashTO = setTimeout(() => {
+    flashEl.style.transition = 'opacity 1.4s ease, transform 1.4s ease';
+    flashEl.style.opacity = '0'; flashEl.style.transform = 'translate(-50%,-50%) scale(1.4)';
+  }, 1000);
+}
+
+function changeTarget() {
+  target = target === 'EVEN' ? 'ODD' : 'EVEN';
+  const col = target === 'EVEN' ? '#00d4ff' : '#ff6bbd';
+  gTargetVal.textContent = target; gTargetVal.className = target === 'EVEN' ? 'even' : 'odd';
+  showFlash(target, col); timerBar.style.background = col; targetTimer = 0;
+}
+
+function spawnBubble() {
+  const num = rndI(1, 20), r = rnd(25, 40);
+  const x = rnd(r + 14, GW - r - 14);
+  const speed = rnd(0.45, 1.05) + score * 0.003;
+  bubbles.push({ x, y: -r - 10, r, num, speed, hue: Math.random() * 360, wobble: rnd(0, Math.PI * 2), scale: 1 });
+}
+
+function spawnParticles(x, y, correct) {
+  const pal = correct ? ['#00ff88','#00d4ff','#ffff00','#ffffff'] : ['#ff4444','#ff8800','#ff2288','#ffffff'];
+  for (let i = 0; i < 15; i++) {
+    const a = rnd(0, Math.PI * 2), s = rnd(2.5, 7);
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, r: rnd(3, 8), life: 1, decay: rnd(0.018, 0.04), col: pal[Math.floor(Math.random()*pal.length)] });
+  }
+}
+
+function shoot() {
+  if (!gameRunning) return;
+  const cx = GW / 2, cy = GH - 80;
+  const dx = mx - cx, dy = my - cy;
+  const d = Math.sqrt(dx*dx + dy*dy) || 1;
+  bullets.push({ x: cx, y: cy, vx: dx/d*13, vy: dy/d*13, r: 9 });
+  cannonRecoil = 20; recoilAngle = Math.atan2(dy, dx);
+}
+
+function drawStars(ts) {
+  STARS_DATA.forEach(s => {
+    ctx.globalAlpha = 0.22 + Math.sin(ts/900*s.spd + s.phase)*0.14;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(s.x*GW, s.y*GH, s.r, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function drawBubble(b) {
+  const pulse = 1 + Math.sin(performance.now()/380 + b.wobble) * 0.04;
+  const r = b.r * pulse;
+  ctx.save(); ctx.translate(b.x, b.y);
+  ctx.shadowColor = `hsl(${b.hue},100%,60%)`; ctx.shadowBlur = 16;
+  const g = ctx.createRadialGradient(-r*.3,-r*.35,r*.05,0,0,r);
+  g.addColorStop(0, `hsla(${b.hue},100%,90%,0.95)`);
+  g.addColorStop(.45,`hsla(${b.hue},90%,58%,0.88)`);
+  g.addColorStop(1,  `hsla(${b.hue},80%,28%,0.92)`);
+  ctx.fillStyle = g; ctx.strokeStyle = `hsla(${b.hue},100%,80%,0.5)`; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.5; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.beginPath(); ctx.ellipse(-r*.26,-r*.33,r*.26,r*.14,-0.5,0,Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.font = `900 ${Math.floor(r*.88)}px 'Fredoka One', cursive`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 5;
+  ctx.fillText(b.num, 0, 1); ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawBullet(b) {
+  ctx.save();
+  ctx.shadowColor = '#ffe000'; ctx.shadowBlur = 18;
+  const g = ctx.createRadialGradient(b.x-2,b.y-2,1,b.x,b.y,b.r);
+  g.addColorStop(0,'#ffffff'); g.addColorStop(.4,'#ffe000'); g.addColorStop(1,'#ff9900');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function rrect(x, y, w, h, r) {
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function drawCannon() {
+  const cx = GW/2, cy = GH - 80;
+  const dx = mx - cx, dy = my - cy;
+  const angle = Math.atan2(dy, dx);
+  const rcx = Math.cos(recoilAngle)*(-cannonRecoil);
+  const rcy = Math.sin(recoilAngle)*(-cannonRecoil);
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.rotate(angle); ctx.translate(rcx, rcy);
+  const bg = ctx.createLinearGradient(0,-13,0,13);
+  bg.addColorStop(0,'#9070d8'); bg.addColorStop(.5,'#4a2a80'); bg.addColorStop(1,'#2a0e50');
+  ctx.fillStyle = bg; ctx.strokeStyle = '#8050c0'; ctx.lineWidth = 2;
+  ctx.beginPath(); rrect(2,-13,56,26,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#6040a0'; ctx.strokeStyle = '#9060d0'; ctx.lineWidth = 2;
+  ctx.beginPath(); rrect(48,-15,14,30,6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); rrect(8,-9,42,18,3); ctx.fill();
+  ctx.restore();
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.save(); ctx.globalAlpha = clamp(p.life,0,1);
+    ctx.fillStyle = p.col; ctx.shadowColor = p.col; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawPopups() {
+  popups.forEach(p => {
+    ctx.save(); ctx.globalAlpha = clamp(p.life,0,1);
+    ctx.fillStyle = p.good ? '#00ff88' : '#ff4444';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12;
+    ctx.font = `900 ${p.good?22:26}px 'Fredoka One', cursive`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p.txt, p.x, p.y); ctx.restore();
+  });
+}
+
+function updateGameHUD() {
+  gScore.textContent  = score;
+  gStreak.textContent = streak > 0 ? `${streak}🔥` : '0';
+  gHearts.textContent = '❤️'.repeat(hearts) || '💔';
+}
+
+function gameLoop(ts) {
+  if (!gameRunning) return;
+  const dt = Math.min(ts - lastTime, 50); lastTime = ts;
+  ctx.clearRect(0,0,GW,GH);
+
+  // bg gradient
+  const bgG = ctx.createLinearGradient(0,0,0,GH);
+  bgG.addColorStop(0,'#0d0122'); bgG.addColorStop(.4,'#1e0550'); bgG.addColorStop(1,'#3a0f7a');
+  ctx.fillStyle = bgG; ctx.fillRect(0,0,GW,GH);
+
+  drawStars(ts);
+
+  if (ts - lastSpawn > spawnInterval) {
+    lastSpawn = ts; spawnBubble();
+    if (bubbles.length < 10 && Math.random() < 0.35) spawnBubble();
+  }
+  spawnInterval = Math.max(1100, 2200 - score*7);
+
+  targetTimer += dt;
+  timerBar.style.width = clamp(1 - targetTimer/targetInterval, 0, 1)*100 + '%';
+  if (targetTimer >= targetInterval) changeTarget();
+
+  bubbles.forEach(b => { b.y += b.speed; b.wobble += 0.022; });
+  bubbles = bubbles.filter(b => b.y < GH + 60);
+
+  bullets.forEach(b => { b.x += b.vx; b.y += b.vy; });
+  bullets = bullets.filter(b => b.y > -30 && b.x > -30 && b.x < GW+30);
+
+  // collisions
+  for (let bi = bullets.length-1; bi >= 0; bi--) {
+    const bl = bullets[bi];
+    for (let bui = bubbles.length-1; bui >= 0; bui--) {
+      const bub = bubbles[bui];
+      const dx = bl.x-bub.x, dy = bl.y-bub.y;
+      if (dx*dx+dy*dy < (bl.r+bub.r)**2) {
+        const isEven = bub.num%2===0;
+        const correct = (target==='EVEN'&&isEven)||(target==='ODD'&&!isEven);
+        spawnParticles(bub.x,bub.y,correct);
+        if (correct) {
+          const bonus = streak>=4?15:streak>=2?5:0;
+          score += 10+bonus; streak++; bestStreak = Math.max(bestStreak,streak);
+          popups.push({txt:`+${10+bonus}`,x:bub.x,y:bub.y-44,good:true,life:1});
+        } else {
+          hearts = Math.max(0,hearts-1); streak=0;
+          popups.push({txt:'✗',x:bub.x,y:bub.y-44,good:false,life:1});
+          if (hearts<=0) { endGame(); return; }
+        }
+        updateGameHUD();
+        bubbles.splice(bui,1); bullets.splice(bi,1); break;
+      }
+    }
+  }
+
+  bubbles.forEach(b => drawBubble(b));
+  bullets.forEach(b => drawBullet(b));
+
+  particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.vx*=0.97; p.life-=p.decay; });
+  particles = particles.filter(p=>p.life>0);
+  drawParticles();
+
+  popups.forEach(p => { p.y-=1.1; p.life-=0.027; });
+  popups = popups.filter(p=>p.life>0);
+  drawPopups();
+
+  if (cannonRecoil>0) cannonRecoil = Math.max(0,cannonRecoil-2);
+  drawCannon();
+
+  requestAnimationFrame(gameLoop);
+}
+
+function startGame() {
+  bubbles=[]; bullets=[]; particles=[]; popups=[];
+  score=0; streak=0; bestStreak=0; hearts=3; target='EVEN';
+  targetTimer=0; spawnInterval=2200; lastSpawn=0; cannonRecoil=0;
+  gTargetVal.textContent='EVEN'; gTargetVal.className='even';
+  timerBar.style.background='#00d4ff'; timerBar.style.width='100%';
+  updateGameHUD();
+  gOverlay.style.display='none';
+  gameRunning=true; lastTime=performance.now();
+  showFlash('EVEN','#00d4ff');
+  requestAnimationFrame(gameLoop);
+}
+
+function stopGame() { gameRunning=false; }
+
+function endGame() {
+  gameRunning=false;
+  const stars = score>=150?3:score>=75?2:score>=25?1:0;
+  if (stars > 0) addStars('odd-even', stars);
+  gOverlay.innerHTML = `
+    <div class="g-overlay-icon">${stars===3?'🏆':stars>=1?'⭐':'😅'}</div>
+    <div class="g-overlay-title">Game Over!</div>
+    <div class="g-score-row">
+      <div class="g-score-box"><div class="g-score-box-label">Score</div><div class="g-score-box-val">${score}</div></div>
+      <div class="g-score-box"><div class="g-score-box-label">Best streak</div><div class="g-score-box-val">${bestStreak}🔥</div></div>
+      <div class="g-score-box"><div class="g-score-box-label">Stars</div><div class="g-score-box-val">${'⭐'.repeat(stars)||'—'}</div></div>
+    </div>
+    <button class="g-btn" id="g-start-btn" onclick="startGame()">PLAY AGAIN! 🎮</button>
+  `;
+  gOverlay.style.display='flex';
+}
+
+/* input */
+function getGCPos(e) {
+  const r = gc.getBoundingClientRect();
+  if (e.touches) return { x: e.touches[0].clientX-r.left, y: e.touches[0].clientY-r.top };
+  return { x: e.clientX-r.left, y: e.clientY-r.top };
+}
+gc.addEventListener('mousemove', e => {
+  const p=getGCPos(e); mx=p.x; my=p.y;
+  crosshair.style.left=mx+'px'; crosshair.style.top=my+'px';
+});
+gc.addEventListener('click', e => { const p=getGCPos(e); mx=p.x; my=p.y; shoot(); });
+gc.addEventListener('touchmove', e => { e.preventDefault(); const p=getGCPos(e); mx=p.x; my=p.y; crosshair.style.left=mx+'px'; crosshair.style.top=my+'px'; }, {passive:false});
+gc.addEventListener('touchend', e => { e.preventDefault(); const r=gc.getBoundingClientRect(); const t=e.changedTouches[0]; mx=t.clientX-r.left; my=t.clientY-r.top; shoot(); }, {passive:false});
+
+gStartBtn.addEventListener('click', startGame);
+resizeGame();
+window.addEventListener('resize', () => { resizeGame(); });
+</script>
+
+</body>
+</html>
